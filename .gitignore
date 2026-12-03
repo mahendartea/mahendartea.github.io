@@ -1,7 +1,4 @@
 node_modules/
-screening/
-screening-v2/
-screening-v3/
-screening-act/
+screening*/
 shots-act.mjs
 .DS_Store
