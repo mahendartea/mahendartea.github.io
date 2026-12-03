@@ -83,7 +83,7 @@ const TRACKS = {
     folio: 'Track 05 · Blueprint Specification',
     title: 'Belajar Rust',
     repo: 'mahendartea/belajar-rust',
-    url: 'https://github.com/mahendartea/belajar-rust',
+    url: 'https://mahendartea.github.io/belajar-rust/',
     stack: 'Rust · MDX · Systems',
     format: 'Open Indonesian Notes',
     summary: 'Active systems-programming track exploring memory safety, ownership semantics, and zero-cost abstractions in Rust.',
