@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#120d09"/>
+  <!-- Outer Aged Brass Aperture Frame -->
+  <rect x="4" y="4" width="56" height="56" stroke="#c28a3e" stroke-width="1.5"/>
+  <!-- Inner Hairline Bevel -->
+  <rect x="8.5" y="8.5" width="47" height="47" stroke="#e2d4bc" stroke-opacity="0.22" stroke-width="0.75"/>
+  <!-- Corner Architectural Registration Ticks -->
+  <path d="M4 12H8.5M55.5 12H60M4 52H8.5M55.5 52H60" stroke="#c28a3e" stroke-opacity="0.65" stroke-width="1"/>
+  <!-- Architectural Monogram "M" -->
+  <path d="M17.5 46V18H22.2L32 34.4L41.8 18H46.5V46H41.8V26.4L33.2 40.6H30.8L22.2 26.4V46H17.5Z" fill="#e2d4bc"/>
+  <!-- Subtle Brass Keystone Dot under Apex -->
+  <rect x="30.5" y="43.5" width="3" height="2.5" fill="#c28a3e"/>
+</svg>

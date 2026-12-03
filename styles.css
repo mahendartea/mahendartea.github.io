@@ -178,6 +178,11 @@ button:focus-visible,
   background: rgba(15, 10, 6, 0.9);
 }
 
+.loader-emblem {
+  display: block;
+  margin: 0 auto 0.65rem;
+}
+
 .loader-monogram {
   display: block;
   font-family: var(--font-display);
@@ -248,14 +253,30 @@ button:focus-visible,
 .hud-brand-mark {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-bright);
+  flex-shrink: 0;
+}
+
+.hud-brand-mark .mark-frame {
+  stroke: var(--accent);
+}
+
+.hud-brand-mark .mark-keystone {
+  fill: var(--accent);
+}
+
+html[data-act-theme="daylight"] .hud-brand-mark {
+  color: var(--day-ink);
+}
+
+html[data-act-theme="daylight"] .hud-brand-mark .mark-frame {
+  stroke: var(--day-accent);
+}
+
+html[data-act-theme="daylight"] .hud-brand-mark .mark-keystone {
+  fill: var(--day-accent);
 }
 
 .hud-top-right {
