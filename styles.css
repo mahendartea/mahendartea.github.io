@@ -1,0 +1,1770 @@
+/* Mahendar Dwi Payana — Architectural Study Portfolio
+ * Directed after Gordon Willis / Francis Ford Coppola / Dean Tavoularis (The Godfather, 1972)
+ * Grade R3 (warm chocolate-black study + single sunlit Courtyard act)
+ */
+
+:root {
+  /* Dark Study Palette (Grade R3 — lifted chocolate-black, never #000) */
+  --ground: #120d09;
+  --ground-deep: #0e0a07;
+  --plate: #1a130e;
+  --plate-hover: #211912;
+  --ink: #e2d4bc;
+  --ink-bright: #f0e4ce;
+  --ink-muted: #a69780;
+  --ink-faint: #756856;
+  --accent: #c28a3e;
+  --accent-dim: rgba(194, 138, 62, 0.28);
+  --rule: rgba(226, 212, 188, 0.14);
+  --rule-strong: rgba(226, 212, 188, 0.28);
+  --bevel-top: rgba(240, 228, 206, 0.18);
+  --chrome-bg: rgba(18, 13, 9, 0.94);
+
+  /* Daylight Courtyard Palette (Act IV — Willis's wedding daylight cut) */
+  --day-ground: #ece2cf;
+  --day-plate: #e3d6be;
+  --day-plate-raised: #f4ecdc;
+  --day-ink: #1b140d;
+  --day-muted: #564838;
+  --day-accent: #8c5a1b;
+  --day-rule: rgba(27, 20, 13, 0.16);
+  --day-rule-strong: rgba(27, 20, 13, 0.32);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Safe layout chrome heights */
+  --hud-top-h: 52px;
+  --hud-bottom-h: 46px;
+  --pad-x: clamp(1.25rem, 4.5vw, 4.25rem);
+}
+
+/* Act IV theme flip for fixed instruments */
+html[data-act-theme="daylight"] {
+  --chrome-bg: rgba(236, 226, 207, 0.95);
+}
+
+html[data-act-theme="daylight"] .hud-top,
+html[data-act-theme="daylight"] .hud-bottom {
+  color: var(--day-ink);
+  border-color: var(--day-rule);
+}
+
+html[data-act-theme="daylight"] .hud-muted {
+  color: var(--day-muted);
+}
+
+html[data-act-theme="daylight"] .hud-btn,
+html[data-act-theme="daylight"] .hud-brand,
+html[data-act-theme="daylight"] .hud-inquire {
+  color: var(--day-ink);
+  border-color: var(--day-rule-strong);
+}
+
+html[data-act-theme="daylight"] .hud-btn:hover,
+html[data-act-theme="daylight"] .hud-inquire:hover {
+  border-color: var(--day-accent);
+  color: var(--day-accent);
+}
+
+html[data-act-theme="daylight"] .slat-bar {
+  background: rgba(27, 20, 13, 0.18);
+}
+
+html[data-act-theme="daylight"] .slat-bar i {
+  background: var(--day-accent);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: calc(var(--hud-top-h) + 1.5rem);
+  scroll-padding-bottom: calc(var(--hud-bottom-h) + 2rem);
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  selection-background-color: var(--accent);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ground);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.courtyard a:focus-visible,
+.courtyard button:focus-visible {
+  outline-color: var(--day-accent);
+}
+
+/* Skip Link (UX Proof) */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: var(--pad-x);
+  z-index: 120;
+  padding: 0.65rem 1.15rem;
+  background: var(--ink-bright);
+  color: var(--ground);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--accent);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ==========================================================================
+   SHOT ONE — LOADER (Five Architectural Venetian Slats)
+   ========================================================================== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  pointer-events: none;
+}
+
+.loader-slat {
+  background: #0f0a06;
+  border-bottom: 1px solid rgba(226, 212, 188, 0.08);
+  transform-origin: 50% 0%;
+}
+
+.loader-stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.loader-stamp-inner {
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  background: rgba(15, 10, 6, 0.9);
+}
+
+.loader-monogram {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--ink-bright);
+}
+
+.loader-coords {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.reduced-motion .loader,
+.loader.is-done {
+  display: none;
+}
+
+/* ==========================================================================
+   FIXED INSTRUMENTS (Grounded, Slim, World-Native)
+   ========================================================================== */
+.hud-top,
+.hud-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--pad-x);
+  background: var(--chrome-bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.hud-top {
+  top: 0;
+  height: var(--hud-top-h);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hud-bottom {
+  bottom: var(--safe-bottom);
+  height: var(--hud-bottom-h);
+  border-top: 1px solid var(--rule);
+}
+
+.hud-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.hud-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hud-top-right {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.hud-act {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.hud-btn,
+.hud-inquire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.72rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  font: inherit;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hud-btn:hover,
+.hud-inquire:hover {
+  border-color: var(--accent);
+  color: var(--ink-bright);
+}
+
+.hud-btn kbd {
+  font-family: inherit;
+  font-size: 0.62rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--rule-strong);
+  color: var(--accent);
+}
+
+/* 5-Slat Venetian Scroll Progress Instrument */
+.slat-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.slat-stack {
+  display: grid;
+  gap: 3px;
+  width: 68px;
+}
+
+.slat-bar {
+  position: relative;
+  height: 2px;
+  background: rgba(226, 212, 188, 0.16);
+  overflow: hidden;
+}
+
+.slat-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fill, 0));
+}
+
+.hud-muted {
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   INDEX DRAWER (Wayfinding Modal)
+   ========================================================================== */
+.index-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(12, 8, 5, 0.86);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.index-panel {
+  width: min(560px, 100%);
+  background: var(--plate);
+  border: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--accent);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  color: var(--ink);
+}
+
+html[data-act-theme] .index-panel .hud-btn,
+.index-panel .hud-btn {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+html[data-act-theme] .index-panel .hud-btn:hover,
+.index-panel .hud-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-bright);
+}
+
+.index-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.25rem;
+}
+
+.index-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.index-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.index-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0.25rem;
+}
+
+.index-link:hover .index-name {
+  color: var(--accent);
+}
+
+.index-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.index-name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--ink-bright);
+}
+
+.index-kind {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   SHARED SCENE FRAME & TYPE SWITCH DEVICE
+   ========================================================================== */
+[data-scene] > .frame {
+  display: grid;
+  padding: calc(var(--hud-top-h) + clamp(1rem, 2.8svh, 2.25rem)) var(--pad-x) calc(var(--hud-bottom-h) + var(--safe-bottom) + clamp(0.85rem, 2.4svh, 2rem));
+  background: var(--ground);
+  position: sticky;
+  top: 0;
+}
+
+/* Overhead Willis single-source top key light */
+.study-light {
+  background:
+    radial-gradient(ellipse 68% 58% at 64% 12%, rgba(201, 138, 62, 0.11), rgba(18, 13, 9, 0) 70%),
+    var(--ground);
+}
+
+/* Small-caps brass folio switch device (used consistently across acts) */
+.folio-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-caps: small-caps;
+  color: var(--accent);
+}
+
+.folio-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Matte Engraved Action Plates (Art R3 UI Map) */
+.plate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.82rem 1.35rem;
+  background: var(--plate);
+  color: var(--ink-bright);
+  border: 1px solid var(--accent);
+  border-top-color: var(--bevel-top);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.plate-btn:hover {
+  background: var(--plate-hover);
+  border-color: var(--ink-bright);
+  color: var(--ink-bright);
+}
+
+.plate-btn--ghost {
+  background: transparent;
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.plate-btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--ink-bright);
+}
+
+/* ==========================================================================
+   SCENE 01 — OPENING POSTER (Chiaroscuro Portrait + Monumental Display)
+   ========================================================================== */
+.opening {
+  --length: 185;
+}
+
+.opening .frame {
+  align-items: center;
+}
+
+.opening-grid {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: end;
+  position: relative;
+}
+
+.opening-copy {
+  display: grid;
+  gap: clamp(0.85rem, 2.2svh, 1.65rem);
+  align-content: end;
+  z-index: 2;
+}
+
+.opening-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.15rem, min(9.2vw, 13.5svh), 8.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  color: var(--ink-bright);
+  display: grid;
+  justify-items: start;
+}
+
+.opening-title .t-line {
+  display: block;
+}
+
+/* Ensure type-fx blur-resolve wraps cleanly within column width */
+.courtyard-title .tfx-stage,
+.credits-epigraph .tfx-stage {
+  white-space: normal !important;
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  row-gap: 0.06em;
+  max-width: 100%;
+}
+
+.credits-epigraph .tfx-stage {
+  justify-content: center;
+}
+
+.opening-title .tfx-stage {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+}
+
+.opening-lead {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.opening-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+  max-width: 34rem;
+}
+
+/* Portrait Aperture (Lead State 1) */
+.opening-portrait-col {
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  justify-self: end;
+  width: min(100%, 420px);
+}
+
+.portrait-aperture {
+  position: relative;
+  width: 100%;
+  height: clamp(290px, 56svh, 540px);
+  background: var(--ground-deep);
+  border: 1px solid var(--rule-strong);
+  border-top-color: var(--bevel-top);
+  overflow: hidden;
+}
+
+.portrait-aperture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+  transform-origin: 50% 24%;
+}
+
+/* Subtle Willis chiaroscuro edge falloff inside aperture */
+.portrait-aperture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(18, 13, 9, 0.14) 0%, rgba(18, 13, 9, 0) 32%, rgba(18, 13, 9, 0.56) 100%),
+    linear-gradient(90deg, rgba(18, 13, 9, 0.36) 0%, rgba(18, 13, 9, 0) 24%);
+  pointer-events: none;
+}
+
+/* Soft feathered Tavoularis blind shadow grazing only the far non-text right edge */
+.slat-occluder {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 24%;
+  background: repeating-linear-gradient(
+    -12deg,
+    rgba(18, 13, 9, 0.56) 0px,
+    rgba(18, 13, 9, 0.52) 14px,
+    rgba(18, 13, 9, 0) 24px,
+    rgba(201, 138, 62, 0.06) 30px,
+    rgba(18, 13, 9, 0) 40px,
+    rgba(18, 13, 9, 0.56) 50px
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 55%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 55%, #000 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.portrait-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   SCENE 02 — ARCHITECTURAL DOCTRINE (Read-Fill Manifesto + 4 Odometer Proofs)
+   ========================================================================== */
+.thesis {
+  --cut: 65;
+  --length: 225;
+}
+
+.thesis .frame {
+  align-content: center;
+  background:
+    radial-gradient(ellipse 60% 45% at 22% 18%, rgba(194, 138, 62, 0.09), rgba(18, 13, 9, 0) 68%),
+    #140f0a;
+}
+
+.thesis-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.25rem, 3.2svh, 2.5rem);
+}
+
+.thesis-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: clamp(0.85rem, 2svh, 1.4rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Lead State 2: Compact Study Portrait Plate */
+.thesis-mini-plate {
+  width: 58px;
+  height: 74px;
+  border: 1px solid var(--rule-strong);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--ground-deep);
+}
+
+.thesis-mini-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+}
+
+.thesis-meta {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.thesis-meta-role {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.thesis-statement {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.65rem, min(4vw, 5.4svh), 3.65rem);
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  color: var(--ink-bright);
+  max-width: 28ch;
+}
+
+/* Ensure read-fill stage wraps cleanly */
+.thesis-statement .tfx-stage {
+  white-space: normal !important;
+}
+
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+
+.proof-cell {
+  padding: clamp(0.85rem, 2svh, 1.5rem) clamp(0.75rem, 1.5vw, 1.25rem);
+  border-right: 1px solid var(--rule);
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.proof-cell:last-child {
+  border-right: none;
+}
+
+.proof-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, min(4.2vw, 5.8svh), 3.8rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-plus {
+  color: var(--accent);
+  font-size: 0.72em;
+}
+
+.proof-label {
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.proof-source {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   SCENE 03 — PRODUCTION SYSTEMS (Lateral Study Rail — Lead State 3)
+   ========================================================================== */
+.systems {
+  --length: 370;
+}
+
+.systems .frame {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(1rem, 2.6svh, 1.9rem);
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 8%, rgba(194, 138, 62, 0.1), rgba(18, 13, 9, 0) 68%),
+    var(--ground);
+}
+
+.systems-header {
+  width: 100%;
+  max-width: 1320px;
+  min-width: 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.systems-heading {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, min(4.2vw, 5.6svh), 3.6rem);
+  line-height: 0.96;
+  color: var(--ink-bright);
+}
+
+.systems-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rail-viewport {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+.dossier-track {
+  display: flex;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  width: max-content;
+  align-items: stretch;
+}
+
+.dossier-plate {
+  width: clamp(19.5rem, 29vw, 25.5rem);
+  background: var(--plate);
+  border: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--bevel-top);
+  padding: clamp(1rem, 2svh, 1.55rem);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: clamp(0.65rem, 1.4svh, 1rem);
+  position: relative;
+}
+
+.dossier-plate:hover,
+.dossier-plate:focus-within {
+  background: var(--plate-hover);
+  border-color: var(--accent);
+}
+
+.dossier-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.dossier-folio {
+  color: var(--accent);
+}
+
+.dossier-blueprint {
+  height: clamp(82px, 14svh, 128px);
+  border: 1px solid var(--rule);
+  background: var(--ground-deep);
+  display: grid;
+  place-items: center;
+  padding: 0.65rem;
+}
+
+.dossier-blueprint svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dossier-body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink-bright);
+}
+
+.dossier-stack {
+  margin: 0.35rem 0 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.dossier-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--ink);
+}
+
+.dossier-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dossier-link {
+  color: var(--ink-bright);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dossier-link:hover {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   SCENE 04 — THE DAYLIGHT COURTYARD (Smash Cut to Sunlit Rag Paper + Audience's Part)
+   ========================================================================== */
+.courtyard {
+  --cut: 65;
+  --length: 185;
+}
+
+.courtyard .frame {
+  background:
+    radial-gradient(ellipse 75% 55% at 75% 15%, rgba(255, 250, 238, 0.75), rgba(236, 226, 207, 0) 68%),
+    var(--day-ground);
+  color: var(--day-ink);
+  align-content: center;
+}
+
+.courtyard .folio-eyebrow {
+  color: var(--day-accent);
+}
+
+.courtyard .folio-eyebrow::before {
+  background: var(--day-accent);
+}
+
+.courtyard-grid {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1.25rem, 3.5vw, 3.5rem);
+  align-items: start;
+}
+
+.courtyard-left {
+  display: grid;
+  gap: clamp(0.75rem, 1.8svh, 1.25rem);
+}
+
+.courtyard-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.15rem, min(4.8vw, 6.4svh), 4.1rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--day-ink);
+}
+
+.courtyard-intro {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--day-muted);
+  max-width: 40ch;
+}
+
+.track-tablist {
+  display: grid;
+  border-top: 1px solid var(--day-rule-strong);
+}
+
+.track-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: clamp(0.55rem, 1.2svh, 0.8rem) 0.5rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--day-rule);
+  color: var(--day-muted);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-top: calc(var(--hud-top-h) + 2rem);
+  scroll-margin-bottom: calc(var(--hud-bottom-h) + 2rem);
+}
+
+.track-tab:hover {
+  color: var(--day-ink);
+  background: rgba(27, 20, 13, 0.04);
+}
+
+.track-tab[aria-selected="true"] {
+  color: var(--day-ink);
+  background: var(--day-plate-raised);
+  border-bottom-color: var(--day-accent);
+  box-shadow: inset 3px 0 0 var(--day-accent);
+  padding-left: 0.85rem;
+}
+
+.track-tab-idx {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--day-accent);
+  margin-right: 0.5rem;
+}
+
+.track-tab-meta {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--day-muted);
+}
+
+.track-kbd-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--day-muted);
+}
+
+/* Blueprint Sheet (Right Column — Lead State 4) */
+.blueprint-sheet {
+  background: var(--day-plate-raised);
+  border: 1px solid var(--day-rule-strong);
+  padding: clamp(1rem, 2.4svh, 1.85rem);
+  display: grid;
+  gap: clamp(0.75rem, 1.8svh, 1.25rem);
+}
+
+.blueprint-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--day-rule);
+}
+
+.blueprint-track-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, min(3vw, 4.2svh), 2.55rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--day-ink);
+}
+
+.blueprint-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--day-ink);
+  color: var(--day-ground);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.blueprint-repo-link:hover {
+  background: var(--day-accent);
+  color: #fff8ee;
+}
+
+.blueprint-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--day-rule);
+}
+
+.spec-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--day-muted);
+}
+
+.spec-v {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--day-ink);
+}
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.phase-card {
+  padding: clamp(0.65rem, 1.3svh, 0.95rem);
+  background: var(--day-ground);
+  border: 1px solid var(--day-rule);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.phase-range {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--day-accent);
+}
+
+.phase-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--day-ink);
+  line-height: 1.15;
+}
+
+.phase-detail {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--day-muted);
+}
+
+.blueprint-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--day-ink);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--day-rule);
+}
+
+/* ==========================================================================
+   SCENE 05 — INSTITUTIONAL LEDGER (Calm Flow Document — Dark Study)
+   ========================================================================== */
+[data-scene="ledger"][data-flow] > .frame {
+  background: var(--ground);
+  padding-top: calc(var(--hud-top-h) + clamp(3rem, 7vh, 5.5rem));
+  padding-bottom: calc(var(--hud-bottom-h) + var(--safe-bottom) + clamp(3rem, 7vh, 5rem));
+  border-top: 1px solid var(--rule-strong);
+}
+
+.ledger-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(3rem, 7vh, 5rem);
+}
+
+.ledger-header {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 48rem;
+}
+
+.ledger-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5vw, 4.3rem);
+  line-height: 0.95;
+  color: var(--ink-bright);
+}
+
+.ledger-sub {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink-muted);
+  max-width: 58ch;
+}
+
+.ledger-block {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ledger-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.ledger-section-head h3 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ledger-section-head span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.timeline-list {
+  display: grid;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.timeline-date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.timeline-role {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-bright);
+}
+
+.timeline-org {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.timeline-notes {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* Publications */
+.pub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.pub-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.pub-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.pub-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink-bright);
+  line-height: 1.45;
+}
+
+.pub-title a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 3px;
+}
+
+.pub-title a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.pub-venue {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Lower Two-Column Ledger: Credentials & Tech Stack */
+.ledger-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.cred-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.cred-item {
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cred-title {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--ink-bright);
+}
+
+.cred-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.stack-groups {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.stack-group {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.stack-group-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 0.55rem;
+}
+
+.stack-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.stack-tag {
+  padding: 0.28rem 0.62rem;
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   SCENE 06 — END CREDITS & COMMISSION POSTER (Lead State 6)
+   ========================================================================== */
+.credits {
+  --length: 130;
+}
+
+.credits .frame {
+  align-content: center;
+  background:
+    radial-gradient(ellipse 58% 50% at 50% 20%, rgba(194, 138, 62, 0.11), rgba(14, 10, 7, 0) 68%),
+    var(--ground-deep);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.credits-inner {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(1rem, 2.6svh, 2rem);
+}
+
+.credits-portrait {
+  width: clamp(82px, 12svh, 118px);
+  height: clamp(104px, 15.5svh, 150px);
+  border: 1px solid var(--accent);
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.credits-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+}
+
+.credits-epigraph {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.95rem, min(4.6vw, 6svh), 3.9rem);
+  line-height: 1.05;
+  color: var(--ink-bright);
+  max-width: 24ch;
+}
+
+.credits-context-pill {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.credits-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* Formal Film Billing Block (Footer) */
+.billing-block {
+  width: 100%;
+  max-width: 760px;
+  padding-top: clamp(0.85rem, 2svh, 1.5rem);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.billing-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+}
+
+.billing-line strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.billing-legal {
+  margin: 0.25rem 0 0;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+
+/* ==========================================================================
+   SHORT LAPTOP TUNING (max-height: 700px)
+   ========================================================================== */
+@media (max-height: 700px) and (min-width: 761px) {
+  .portrait-aperture {
+    height: clamp(240px, 52svh, 380px);
+  }
+
+  .opening-title {
+    font-size: clamp(2.9rem, 11.5svh, 6.2rem);
+  }
+
+  .thesis-statement {
+    font-size: clamp(1.45rem, 4.6svh, 2.75rem);
+  }
+
+  .dossier-blueprint {
+    height: 82px;
+  }
+
+  .courtyard-title {
+    font-size: clamp(1.85rem, 5.4svh, 3rem);
+  }
+
+  .blueprint-sheet {
+    padding: 0.95rem 1.25rem;
+    gap: 0.65rem;
+  }
+
+  .phase-card {
+    padding: 0.55rem 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   MOBILE CUT — NATIVE PORTRAIT POSTER (max-width: 760px)
+   ========================================================================== */
+@media (max-width: 760px) {
+  :root {
+    --hud-top-h: 48px;
+    --hud-bottom-h: 44px;
+  }
+
+  .hud-act,
+  .hud-btn kbd,
+  .hud-year-span,
+  .systems-hint {
+    display: none;
+  }
+
+  .opening {
+    --length: 130;
+  }
+
+  .opening .frame {
+    align-items: center;
+    padding-top: calc(var(--hud-top-h) + 0.75rem);
+    padding-bottom: calc(var(--hud-bottom-h) + var(--safe-bottom) + 0.75rem);
+  }
+
+  .opening-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .opening-copy {
+    gap: 0.6rem;
+  }
+
+  /* Phone poster: portrait on top (~30% svh), monumental name & compact side-by-side CTA cleanly above bottom HUD */
+  .opening-portrait-col {
+    order: -1;
+    width: 100%;
+    justify-self: stretch;
+    gap: 0.4rem;
+  }
+
+  .portrait-aperture {
+    height: clamp(195px, 30svh, 248px);
+  }
+
+  .portrait-aperture img {
+    object-position: 50% 24%;
+  }
+
+  .portrait-caption span:first-child {
+    display: none;
+  }
+
+  .opening-title {
+    font-size: clamp(2.25rem, 11vw, 3.1rem);
+    line-height: 0.9;
+  }
+
+  .opening-lead {
+    font-size: 0.84rem;
+    line-height: 1.44;
+  }
+
+  .opening-actions {
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .plate-btn {
+    padding: 0.6rem 0.82rem;
+    font-size: 0.64rem;
+    gap: 0.45rem;
+  }
+
+  /* Mobile flowing acts: clean generous spacing between top/bottom HUD */
+  [data-scene][data-flow] > .frame {
+    padding-top: calc(var(--hud-top-h) + 2.25rem);
+    padding-bottom: calc(var(--hud-bottom-h) + var(--safe-bottom) + 2.25rem);
+  }
+
+  /* Thesis mobile */
+  .thesis {
+    --cut: 0;
+    --length: 100;
+  }
+
+  .thesis > .frame,
+  .systems > .frame,
+  .courtyard > .frame,
+  .credits > .frame {
+    position: relative !important;
+    height: auto !important;
+    min-height: 100svh;
+    overflow: visible !important;
+  }
+
+  .reel-ready:not(.reduced-motion) .thesis[data-cut],
+  .reel-ready:not(.reduced-motion) .courtyard[data-cut] {
+    margin-top: 0 !important;
+    pointer-events: auto !important;
+  }
+
+  .reel-ready:not(.reduced-motion) .thesis[data-cut][data-phase="before"] > .frame,
+  .reel-ready:not(.reduced-motion) .thesis[data-cut][data-phase="after"] > .frame,
+  .reel-ready:not(.reduced-motion) .courtyard[data-cut][data-phase="before"] > .frame,
+  .reel-ready:not(.reduced-motion) .courtyard[data-cut][data-phase="after"] > .frame {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .systems,
+  .courtyard,
+  .credits {
+    --length: 100;
+    --cut: 0;
+  }
+
+  .proof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .proof-cell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .proof-cell:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Systems vertical stack on mobile */
+  .dossier-track {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    transform: none !important;
+  }
+
+  .dossier-plate {
+    width: 100%;
+  }
+
+  /* Courtyard vertical stack on mobile */
+  .courtyard-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .blueprint-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .blueprint-specs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .phase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Ledger mobile */
+  .timeline-row {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .pub-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+  }
+
+  .pub-venue {
+    grid-column: 2;
+  }
+
+  .ledger-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION ACCESSIBLE CUT (Keeps full Grade R3 palette & Daylight Act)
+   ========================================================================== */
+.reduced-motion [data-scene] > .frame {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+.reduced-motion .dossier-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  transform: none !important;
+}
+
+.reduced-motion .dossier-plate {
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .reduced-motion .dossier-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .reduced-motion .dossier-track {
+    grid-template-columns: 1fr;
+  }
+}
