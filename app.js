@@ -462,6 +462,187 @@ drawer?.addEventListener('click', (e) => {
   if (e.target === drawer) setDrawer(false);
 });
 
+/* --------------------------------------------------------------------------
+ * 8b. SUPPORT MODAL (PayPal · Trakteer · Saweria with QR + copy link)
+ * -------------------------------------------------------------------------- */
+const SUPPORT_PROVIDERS = {
+  paypal: {
+    label: 'PayPal',
+    url: 'https://paypal.me/hendartea',
+    handle: 'paypal.me/hendartea',
+    qr: './assets/qr-paypal.svg',
+  },
+  trakteer: {
+    label: 'Trakteer',
+    url: 'https://trakteer.id/mahendar_dwi_payana',
+    handle: 'trakteer.id/mahendar_dwi_payana',
+    qr: './assets/qr-trakteer.svg',
+  },
+  saweria: {
+    label: 'Saweria',
+    url: 'https://saweria.co/hendartea',
+    handle: 'saweria.co/hendartea',
+    qr: './assets/qr-saweria.svg',
+  },
+};
+
+const supportModal = document.querySelector('#support-modal');
+const supportToggle = document.querySelector('#support-toggle');
+const supportClose = document.querySelector('#support-close');
+const supportMethods = [...document.querySelectorAll('.support-method')];
+const supportPrimary = document.querySelector('#support-primary');
+const supportPrimaryLabel = document.querySelector('#support-primary-label');
+const supportHandle = document.querySelector('#support-handle');
+const supportQr = document.querySelector('#support-qr');
+const supportQrCaption = document.querySelector('#support-qrcaption');
+const supportCopyBtn = document.querySelector('#support-copy');
+const supportCopyLabel = document.querySelector('#support-copy-label');
+const creditsSupport = document.querySelector('#credits-support');
+
+let supportProviderId = 'trakteer';
+let lastSupportTrigger = null;
+let copyResetTimer = null;
+
+function selectSupportProvider(id, { focus = false } = {}) {
+  const provider = SUPPORT_PROVIDERS[id];
+  if (!provider) return;
+  supportProviderId = id;
+
+  supportMethods.forEach((btn) => {
+    const active = btn.dataset.provider === id;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.tabIndex = active ? 0 : -1;
+    if (active && focus) btn.focus();
+  });
+
+  if (supportPrimary) supportPrimary.href = provider.url;
+  if (supportPrimaryLabel) supportPrimaryLabel.textContent = `Dukung via ${provider.label}`;
+  if (supportHandle) {
+    supportHandle.href = provider.url;
+    supportHandle.textContent = provider.handle;
+  }
+  if (supportQr) {
+    supportQr.src = provider.qr;
+    supportQr.alt = `Kode QR untuk membuka ${provider.label}`;
+  }
+  if (supportQrCaption) supportQrCaption.textContent = `Pindai untuk membuka ${provider.label}`;
+  resetSupportCopy();
+}
+
+function resetSupportCopy() {
+  if (copyResetTimer) window.clearTimeout(copyResetTimer);
+  copyResetTimer = null;
+  supportCopyBtn?.classList.remove('is-copied');
+  if (supportCopyLabel) supportCopyLabel.textContent = 'Salin tautan';
+}
+
+function openSupport(trigger = null) {
+  if (!supportModal) return;
+  lastSupportTrigger = trigger || document.activeElement;
+  supportModal.hidden = false;
+  supportToggle?.setAttribute('aria-expanded', 'true');
+  document.documentElement.classList.add('support-open');
+  lenis?.stop();
+  selectSupportProvider(supportProviderId);
+  supportClose?.focus();
+}
+
+function closeSupport() {
+  if (!supportModal || supportModal.hidden) return;
+  supportModal.hidden = true;
+  supportToggle?.setAttribute('aria-expanded', 'false');
+  document.documentElement.classList.remove('support-open');
+  lenis?.start();
+  resetSupportCopy();
+  if (lastSupportTrigger && document.contains(lastSupportTrigger)) {
+    lastSupportTrigger.focus();
+  } else {
+    supportToggle?.focus();
+  }
+  lastSupportTrigger = null;
+}
+
+supportToggle?.addEventListener('click', () => openSupport(supportToggle));
+creditsSupport?.addEventListener('click', () => openSupport(creditsSupport));
+supportClose?.addEventListener('click', closeSupport);
+supportModal?.addEventListener('click', (e) => {
+  if (e.target === supportModal || e.target.closest('[data-support-close]')) closeSupport();
+});
+
+supportMethods.forEach((btn) => {
+  btn.addEventListener('click', () => selectSupportProvider(btn.dataset.provider));
+  btn.addEventListener('keydown', (e) => {
+    const ids = Object.keys(SUPPORT_PROVIDERS);
+    const idx = ids.indexOf(supportProviderId);
+    let nextId = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextId = ids[(idx + 1) % ids.length];
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextId = ids[(idx - 1 + ids.length) % ids.length];
+    } else if (e.key === 'Home') {
+      nextId = ids[0];
+    } else if (e.key === 'End') {
+      nextId = ids[ids.length - 1];
+    }
+    if (!nextId) return;
+    e.preventDefault();
+    selectSupportProvider(nextId, { focus: true });
+  });
+});
+
+supportCopyBtn?.addEventListener('click', async () => {
+  const provider = SUPPORT_PROVIDERS[supportProviderId];
+  if (!provider) return;
+
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(provider.url);
+    ok = true;
+  } catch {
+    /* fall back to the legacy selection path below */
+  }
+  if (!ok) {
+    try {
+      const area = document.createElement('textarea');
+      area.value = provider.url;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(area);
+    } catch {
+      ok = false;
+    }
+  }
+  if (!ok) return;
+
+  supportCopyBtn.classList.add('is-copied');
+  if (supportCopyLabel) supportCopyLabel.textContent = 'Tautan disalin';
+  if (copyResetTimer) window.clearTimeout(copyResetTimer);
+  copyResetTimer = window.setTimeout(resetSupportCopy, 2400);
+});
+
+/* Keep keyboard focus inside the support sheet while it is open */
+supportModal?.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const focusables = [...supportModal.querySelectorAll(
+    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((el) => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+});
+
 /* Smooth jump links */
 document.querySelectorAll('[data-jump]').forEach((link) => {
   link.addEventListener('click', (e) => {
@@ -484,6 +665,21 @@ document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
+  if (e.key === 'Escape' && supportModal && !supportModal.hidden) {
+    e.preventDefault();
+    closeSupport();
+    return;
+  }
+  if ((e.key === 's' || e.key === 'S') && supportModal) {
+    e.preventDefault();
+    if (supportModal.hidden) {
+      if (drawer && !drawer.hidden) setDrawer(false);
+      openSupport(supportToggle);
+    } else {
+      closeSupport();
+    }
+    return;
+  }
   if (e.key === 'Escape' && drawer && !drawer.hidden) {
     e.preventDefault();
     setDrawer(false);
@@ -494,7 +690,7 @@ document.addEventListener('keydown', (e) => {
     setDrawer(drawer.hidden);
     return;
   }
-  if (e.key >= '1' && e.key <= '5' && (!drawer || drawer.hidden)) {
+  if (e.key >= '1' && e.key <= '5' && (!drawer || drawer.hidden) && (!supportModal || supportModal.hidden)) {
     const idx = parseInt(e.key, 10) - 1;
     if (TRACK_KEYS[idx]) selectTrack(TRACK_KEYS[idx]);
   }
